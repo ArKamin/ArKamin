@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arkamin"
+version = "0.1.0"
+description = "Local LAN web-surface scanner: find hosts running web servers and probe them for hidden config/admin pages."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ArKamin" }]
+keywords = ["security", "lan", "scanner", "http", "content-discovery"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Environment :: Console",
+]
+# Runtime uses only the Python standard library — no dependencies.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+arkamin = "arkamin.cli:main"
+
+[tool.setuptools]
+packages = ["arkamin"]
+
+[tool.setuptools.package-data]
+arkamin = ["wordlists/*.txt"]
