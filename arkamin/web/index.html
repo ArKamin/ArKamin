@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ArKamin — LAN Web-Surface Scanner</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" class="logo" width="40" height="40" />
+      <span class="brand-name">Ar<span class="accent">Kamin</span></span>
+    </div>
+    <h1>Find the hidden web surface on your LAN</h1>
+    <p class="tagline">
+      Discover devices running a web server and probe them for hidden
+      configuration &amp; admin pages — like a port scanner, but it only hunts
+      for HTTP-reachable files and directories.
+    </p>
+    <p class="warning">
+      ⚠️ <strong>Authorised use only.</strong> Scan only networks and devices
+      you own or are explicitly permitted to test.
+    </p>
+  </header>
+
+  <main>
+    <section class="card form-card">
+      <form id="scan-form">
+        <div class="field">
+          <label for="target">Target IP / range / network</label>
+          <div class="target-row">
+            <input id="target" name="target" type="text"
+                   placeholder="192.168.1.1  ·  192.168.1.1-255  ·  192.168.1.0/24"
+                   autocomplete="off" required />
+            <button type="button" id="this-pc" class="ghost"
+                    title="Scan this computer">This&nbsp;PC</button>
+          </div>
+          <small>
+            Examples: <code>192.168.1.10</code>,
+            <code>192.168.1.1-255</code>,
+            <code>192.168.1.1-192.168.1.50</code>,
+            <code>192.168.1.0/24</code>, <code>localhost</code>.
+            Separate several with commas.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="ports">Ports</label>
+          <input id="ports" name="ports" type="text" value="80"
+                 placeholder="80  ·  80,443,8080  ·  80-65535"
+                 autocomplete="off" />
+          <small>Default <code>80</code>. Lists and ranges
+            (<code>80-65535</code>) are allowed. Port&nbsp;80 is scanned first.</small>
+        </div>
+
+        <div class="field">
+          <label for="wordlist">Wordlist (optional)</label>
+          <input id="wordlist" name="wordlist" type="file" accept=".txt,text/plain" />
+          <small id="wordlist-info">Using the built-in config/admin path list.</small>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="scan-btn" class="primary">Scan</button>
+          <button type="button" id="cancel-btn" class="danger" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card results-card" id="results-card" hidden>
+      <div class="results-head">
+        <h2>Results</h2>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progress-bar"></div></div>
+      <p class="progress-text" id="progress-text"></p>
+      <div id="hosts"></div>
+      <details class="log-wrap">
+        <summary>Activity log</summary>
+        <pre id="log" class="log"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span>Ar<span class="accent">Kamin</span> · local LAN web-surface scanner ·
+    dependency-free</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

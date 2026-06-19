@@ -1,0 +1,108 @@
+# Common "hidden" / configuration / admin paths on Linux web servers.
+# One path per line. Lines starting with '#' and blank lines are ignored.
+# Keep this conservative: it is meant for quick triage, not exhaustive
+# brute force. Extend with your own list via --wordlist if needed.
+
+# --- generic admin / config entry points ---
+/admin
+/admin/
+/admin/login
+/administrator
+/administrator/
+/login
+/login.php
+/signin
+/config
+/config/
+/config.php
+/configuration
+/settings
+/setup
+/setup.php
+/install
+/install.php
+/dashboard
+/manage
+/management
+/console
+/portal
+/system
+/control
+/cpanel
+/webadmin
+
+# --- server status / info endpoints ---
+/server-status
+/server-info
+/status
+/health
+/healthz
+/metrics
+/info.php
+/phpinfo.php
+/test.php
+
+# --- common app admin panels ---
+/wp-admin/
+/wp-login.php
+/phpmyadmin/
+/pma/
+/adminer.php
+/grafana/
+/kibana/
+/prometheus/
+/jenkins/
+/portainer/
+/pgadmin/
+/webmin/
+/cockpit/
+/nagios/
+/zabbix/
+/router
+/router/
+/cgi-bin/
+/cgi-bin/luci
+
+# --- exposed source control / build / dotfiles ---
+/.git/
+/.git/config
+/.git/HEAD
+/.svn/
+/.hg/
+/.env
+/.env.local
+/.env.example
+/.htaccess
+/.htpasswd
+/web.config
+/composer.json
+/package.json
+/Dockerfile
+/docker-compose.yml
+
+# --- backups & secrets that frequently leak ---
+/backup
+/backup/
+/backup.zip
+/backup.sql
+/db.sql
+/dump.sql
+/config.bak
+/config.old
+/.DS_Store
+/robots.txt
+/sitemap.xml
+/.well-known/security.txt
+
+# --- api / docs surfaces ---
+/api
+/api/
+/api/v1
+/swagger
+/swagger-ui.html
+/swagger/index.html
+/openapi.json
+/graphql
+/actuator
+/actuator/env
+/actuator/health

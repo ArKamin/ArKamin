@@ -4,14 +4,15 @@ Guidance for Claude Code (and other AI assistants) working in this repository.
 
 ## Repository status
 
-This repository is currently **empty** — no source code, build configuration, or
-commit history exists yet. Treat it as a greenfield project. When the first code
-lands, update this file in the same change so the sections below reflect reality
-instead of placeholders.
+ArKamin is a small, dependency-free **local LAN web-surface scanner**: it finds
+hosts on your subnet running a web server and probes them for hidden
+configuration / admin pages. Runtime uses only the Python standard library.
 
 - Remote: `arkamin/arkamin` on GitHub
-- Default development branch (this task): `claude/add-claude-documentation-xXd9S`
-- Default base branch (once seeded): `main`
+- Default base branch: `main`
+- Language: Python 3.10+ (no runtime dependencies; `pytest` for tests)
+- **Authorised use only** — only scan networks/devices you own or are
+  explicitly permitted to test.
 
 ## How to update this file
 
@@ -29,46 +30,50 @@ Keep it short. Prefer concrete commands and file paths over prose.
 
 ## Codebase structure
 
-_To be filled in once the project is seeded._ Suggested skeleton when you
-populate it:
-
 ```
 <root>
-├── src/             # application code
-├── tests/           # automated tests
-├── scripts/         # developer / CI scripts
-├── docs/            # additional documentation
-└── <build config>   # e.g. package.json, pyproject.toml, Cargo.toml, go.mod
+├── arkamin/              # the package
+│   ├── cli.py            # CLI argument parsing + scan orchestration
+│   ├── server.py         # web UI server + live (SSE) scan engine
+│   ├── discovery.py      # host + port discovery (TCP connect scan)
+│   ├── webscan.py        # HTTP(S) detection + content (hidden-page) discovery
+│   ├── targets.py        # IP/range/CIDR + port spec parsing
+│   ├── wordlist.py       # wordlist loading/parsing
+│   ├── __main__.py       # `python -m arkamin` entry point
+│   ├── web/              # browser UI (index.html, app.js, styles.css, favicon)
+│   └── wordlists/
+│       └── config_paths.txt   # bundled default path wordlist
+├── tests/                # offline tests (spin up a local HTTP server)
+├── scripts/
+│   ├── build_standalone.sh        # build single-file executables (dist/*.pyz)
+│   └── install_desktop_shortcut.sh # Desktop launcher for the web UI
+├── pyproject.toml        # packaging + `arkamin` / `arkamin-web` scripts
+└── README.md
 ```
-
-When code is added, replace the tree above with the actual layout and a
-one-line description of each top-level entry.
 
 ## Development workflow
 
-Until tooling is chosen, there are no canonical commands. Once the project is
-initialized, document the real commands here, for example:
-
 ```
-# Install dependencies
-<package-manager> install
+# Run without installing (only stdlib needed at runtime)
+python -m arkamin --help          # CLI
+python -m arkamin.server          # web UI at http://127.0.0.1:8765/
 
-# Run the app locally
-<run command>
+# Install (editable) with dev tools
+pip install -e ".[dev]"
 
-# Run tests
-<test command>
+# Run the app
+arkamin --network 192.168.1.0/24  # CLI
+arkamin-web                       # web UI
 
-# Lint / format
-<lint command>
-<format command>
+# Run tests (fully offline)
+pytest
 
-# Type check (if applicable)
-<typecheck command>
+# Build single-file executables (dist/*.pyz, gitignored)
+sh scripts/build_standalone.sh
 ```
 
-Prefer commands that work from a clean checkout with no manual setup beyond
-installing dependencies.
+There is no separate lint/format/typecheck tooling wired up yet; keep the
+existing style (PEP 8, type hints, `from __future__ import annotations`).
 
 ## Conventions
 
@@ -89,9 +94,8 @@ Adopt these defaults unless the project decides otherwise:
 
 ## Working with this repo as Claude
 
-- Develop on the branch named in the task instructions
-  (`claude/add-claude-documentation-xXd9S` for the current task). Do not push
-  to `main` directly.
+- Develop on the branch named in the task instructions. Do not push to `main`
+  directly.
 - Push with `git push -u origin <branch>`. After pushing, open a **draft** PR
   if one does not already exist.
 - GitHub interactions go through the `mcp__github__*` MCP tools. The `gh` CLI
