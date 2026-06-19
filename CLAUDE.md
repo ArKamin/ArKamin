@@ -41,6 +41,8 @@ Keep it short. Prefer concrete commands and file paths over prose.
 │   └── wordlists/
 │       └── config_paths.txt   # bundled default path wordlist
 ├── tests/                # offline tests (spin up a local HTTP server)
+├── scripts/
+│   └── build_standalone.sh    # build single-file executable (dist/arkamin.pyz)
 ├── pyproject.toml        # packaging + `arkamin` console script
 └── README.md
 ```
@@ -59,6 +61,9 @@ arkamin --network 192.168.1.0/24
 
 # Run tests (fully offline)
 pytest
+
+# Build a single-file executable (dist/arkamin.pyz, gitignored)
+sh scripts/build_standalone.sh
 ```
 
 There is no separate lint/format/typecheck tooling wired up yet; keep the

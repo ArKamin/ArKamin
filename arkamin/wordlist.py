@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
+from importlib.resources import files
 from pathlib import Path
-
-_BUNDLED = Path(__file__).parent / "wordlists" / "config_paths.txt"
 
 
 def parse_wordlist(text: str) -> list[str]:
@@ -27,6 +26,12 @@ def parse_wordlist(text: str) -> list[str]:
 
 
 def load_wordlist(path: str | None = None) -> list[str]:
-    """Load the bundled wordlist, or a custom file when ``path`` is given."""
-    source = Path(path) if path else _BUNDLED
-    return parse_wordlist(source.read_text(encoding="utf-8"))
+    """Load the bundled wordlist, or a custom file when ``path`` is given.
+
+    The bundled list is read via ``importlib.resources`` so it also works when
+    the package is bundled into a single-file zipapp (``arkamin.pyz``).
+    """
+    if path:
+        return parse_wordlist(Path(path).read_text(encoding="utf-8"))
+    resource = files("arkamin") / "wordlists" / "config_paths.txt"
+    return parse_wordlist(resource.read_text(encoding="utf-8"))

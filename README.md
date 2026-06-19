@@ -56,6 +56,31 @@ pip install -e .
 arkamin --help
 ```
 
+## Single-file executable (save to Desktop & run)
+
+Build a self-contained single file you can drop anywhere — e.g. your Desktop —
+and run without installing anything (only a Python 3.10+ interpreter is needed):
+
+```bash
+sh scripts/build_standalone.sh      # produces dist/arkamin.pyz
+```
+
+Then:
+
+```bash
+# Linux / macOS — copy it to the Desktop and run from a terminal
+cp dist/arkamin.pyz ~/Desktop/
+~/Desktop/arkamin.pyz --network 192.168.1.0/24
+
+# Windows — copy arkamin.pyz to the Desktop, then double-click it,
+# or from a terminal:
+py arkamin.pyz --network 192.168.1.0/24
+```
+
+The `.pyz` bundles the code and the wordlist into one file (~18 KB). On Linux
+the file is marked executable, so `./arkamin.pyz` works directly; on Windows the
+Python launcher runs `.pyz` files on double-click.
+
 ### Example output
 
 ```
