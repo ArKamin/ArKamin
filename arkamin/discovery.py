@@ -59,21 +59,20 @@ def tcp_probe(ip: str, port: int, timeout: float) -> bool:
             return False
 
 
-def scan_network(
-    network: str,
-    ports: tuple[int, ...] = DEFAULT_WEB_PORTS,
+def scan_targets(
+    ips: list[str],
+    ports: tuple[int, ...],
     *,
     timeout: float = 0.5,
     workers: int = 100,
     progress=None,
 ) -> list[HostResult]:
-    """Scan every host in ``network`` for the given TCP ``ports``.
+    """Scan an explicit list of ``ips`` for the given TCP ``ports``.
 
     Returns the hosts that have at least one open port. ``progress`` is an
     optional callable invoked once per completed (ip, port) probe.
     """
-    net = ipaddress.ip_network(network, strict=False)
-    targets = [(str(ip), port) for ip in net.hosts() for port in ports]
+    targets = [(ip, port) for ip in ips for port in ports]
 
     found: dict[str, HostResult] = {}
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -93,3 +92,19 @@ def scan_network(
         host.open_ports.sort()
     results.sort(key=lambda h: tuple(int(p) for p in h.ip.split(".")))
     return results
+
+
+def scan_network(
+    network: str,
+    ports: tuple[int, ...] = DEFAULT_WEB_PORTS,
+    *,
+    timeout: float = 0.5,
+    workers: int = 100,
+    progress=None,
+) -> list[HostResult]:
+    """Scan every host in ``network`` for the given TCP ``ports``."""
+    net = ipaddress.ip_network(network, strict=False)
+    ips = [str(ip) for ip in net.hosts()] or [str(net.network_address)]
+    return scan_targets(
+        ips, ports, timeout=timeout, workers=workers, progress=progress
+    )

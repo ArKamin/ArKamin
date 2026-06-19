@@ -8,7 +8,8 @@ import sys
 from dataclasses import asdict
 
 from . import __version__
-from .discovery import DEFAULT_WEB_PORTS, default_network, scan_network
+from .discovery import DEFAULT_WEB_PORTS, default_network, scan_targets
+from .targets import parse_ports, parse_targets
 from .webscan import HostReport, detect_service, discover_paths
 from .wordlist import load_wordlist
 
@@ -16,18 +17,6 @@ BANNER = f"""\
 ArKamin {__version__} — local LAN web-surface scanner
 Use only on networks you own or are explicitly authorised to test.
 """
-
-
-def _parse_ports(value: str) -> tuple[int, ...]:
-    ports: list[int] = []
-    for chunk in value.split(","):
-        chunk = chunk.strip()
-        if not chunk:
-            continue
-        ports.append(int(chunk))
-    if not ports:
-        raise argparse.ArgumentTypeError("no valid ports given")
-    return tuple(ports)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -38,11 +27,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "-n", "--network",
-        help="target subnet in CIDR notation (default: auto-detect a /24)",
+        help="target(s): IP, range (192.168.1.1-255), or CIDR "
+        "(default: auto-detect a /24)",
     )
     parser.add_argument(
-        "-p", "--ports", type=_parse_ports, default=DEFAULT_WEB_PORTS,
-        help="comma-separated TCP ports to scan (default: common web ports)",
+        "-p", "--ports",
+        help="TCP ports: list and/or ranges, e.g. 80,443,8000-8100 "
+        "(default: common web ports)",
     )
     parser.add_argument(
         "-w", "--wordlist",
@@ -98,19 +89,26 @@ def run(argv: list[str] | None = None) -> int:
     if not args.quiet:
         print(BANNER, file=sys.stderr)
 
-    network = args.network or default_network()
-    if network is None:
-        print("error: could not auto-detect a network; pass --network CIDR",
+    spec = args.network or default_network()
+    if spec is None:
+        print("error: could not auto-detect a network; pass --network",
               file=sys.stderr)
         return 2
 
-    if not args.quiet:
-        print(f"[*] Scanning {network} on ports "
-              f"{','.join(map(str, args.ports))} ...", file=sys.stderr)
+    try:
+        ips = parse_targets(spec)
+        ports = tuple(parse_ports(args.ports)) if args.ports else DEFAULT_WEB_PORTS
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
-    hosts = scan_network(
-        network,
-        ports=args.ports,
+    if not args.quiet:
+        print(f"[*] Scanning {len(ips)} host(s) on ports "
+              f"{','.join(map(str, ports))} ...", file=sys.stderr)
+
+    hosts = scan_targets(
+        ips,
+        ports,
         timeout=args.connect_timeout,
         workers=args.scan_workers,
     )

@@ -18,6 +18,8 @@ It works in three stages:
 Runtime uses **only the Python standard library** — nothing to `pip install`,
 no raw sockets, no root required. Cross-platform (Linux/macOS/Windows).
 
+It ships with both a **browser-based web app** and a command-line tool.
+
 ## ⚠️ Authorised use only
 
 Scanning networks and probing for hidden pages may be illegal without
@@ -28,7 +30,46 @@ explicitly authorised to test**. You are responsible for how you use it.
 
 - Python 3.10+
 
-## Usage
+## Web app (recommended)
+
+A local, browser-based UI — like an IP/port scanner, but it only hunts for the
+HTTP-reachable surface (web servers + hidden files/directories).
+
+```bash
+# From a checkout
+python -m arkamin.server          # opens http://127.0.0.1:8765/ in your browser
+
+# Or, after `pip install -e .`
+arkamin-web
+```
+
+The page lets you enter:
+
+- **Target** — a single IP (`192.168.1.10`), a range
+  (`192.168.1.1-255` or `192.168.1.1-192.168.1.50`), a whole network
+  (`192.168.1.0/24`), or `localhost` / the **This PC** button. Combine several
+  with commas.
+- **Ports** — default `80`; lists and ranges up to `80-65535` are allowed.
+  Port 80 is scanned first, then the rest.
+- **Wordlist** — optional file upload; otherwise the built-in config/admin path
+  list is used.
+
+Hit **Scan** and results stream in live (open ports → web services → findings),
+grouped per host, with a progress bar and an activity log. The server binds to
+`127.0.0.1` only, so the UI is reachable from your machine alone.
+
+### One-click desktop launcher
+
+Drop a clickable launcher on your Desktop:
+
+```bash
+sh scripts/install_desktop_shortcut.sh      # Linux & macOS
+```
+
+On Windows, copy `dist\arkamin-web.pyz` (see below) to the Desktop and
+double-click it.
+
+## Command-line usage
 
 Run directly from a checkout (no install needed):
 
@@ -36,11 +77,12 @@ Run directly from a checkout (no install needed):
 # Auto-detect your /24 subnet, scan, and probe for hidden pages
 python -m arkamin
 
-# Target a specific subnet
+# Target a specific subnet, an IP, or a range
 python -m arkamin --network 192.168.1.0/24
+python -m arkamin --network 192.168.1.1-50
 
-# Custom ports and your own wordlist
-python -m arkamin -p 80,443,8080 --wordlist my_paths.txt
+# Custom ports (lists and ranges) and your own wordlist
+python -m arkamin -p 80,443,8000-8100 --wordlist my_paths.txt
 
 # Just map web services, skip the path probing
 python -m arkamin --no-probe
@@ -56,30 +98,33 @@ pip install -e .
 arkamin --help
 ```
 
-## Single-file executable (save to Desktop & run)
+## Single-file executables (save to Desktop & run)
 
-Build a self-contained single file you can drop anywhere — e.g. your Desktop —
+Build self-contained single files you can drop anywhere — e.g. your Desktop —
 and run without installing anything (only a Python 3.10+ interpreter is needed):
 
 ```bash
-sh scripts/build_standalone.sh      # produces dist/arkamin.pyz
+sh scripts/build_standalone.sh
+# -> dist/arkamin-web.pyz   (web UI; double-click to launch)
+# -> dist/arkamin.pyz       (command-line scanner)
 ```
 
 Then:
 
 ```bash
-# Linux / macOS — copy it to the Desktop and run from a terminal
-cp dist/arkamin.pyz ~/Desktop/
-~/Desktop/arkamin.pyz --network 192.168.1.0/24
+# Web app — double-click arkamin-web.pyz, or:
+./dist/arkamin-web.pyz                       # Linux/macOS
+py dist\arkamin-web.pyz                       # Windows
 
-# Windows — copy arkamin.pyz to the Desktop, then double-click it,
-# or from a terminal:
-py arkamin.pyz --network 192.168.1.0/24
+# CLI
+./dist/arkamin.pyz --network 192.168.1.0/24  # Linux/macOS
+py dist\arkamin.pyz --network 192.168.1.0/24  # Windows
 ```
 
-The `.pyz` bundles the code and the wordlist into one file (~18 KB). On Linux
-the file is marked executable, so `./arkamin.pyz` works directly; on Windows the
-Python launcher runs `.pyz` files on double-click.
+Each `.pyz` bundles the code, wordlist and web UI into one file (~50 KB). On
+Linux/macOS they are marked executable; on Windows the Python launcher runs
+`.pyz` files on double-click. See `scripts/install_desktop_shortcut.sh` for a
+one-click Desktop launcher.
 
 ### Example output
 
@@ -123,12 +168,16 @@ Tests run fully offline (they spin up a throwaway HTTP server on
 
 ```
 arkamin/
-├── cli.py            # argument parsing + orchestration
+├── cli.py            # command-line interface + orchestration
+├── server.py         # web UI server + live (SSE) scan engine
 ├── discovery.py      # host + port discovery (TCP connect scan)
 ├── webscan.py        # HTTP(S) detection + content discovery
+├── targets.py        # IP/range/CIDR + port parsing
 ├── wordlist.py       # wordlist loading/parsing
+├── web/              # browser UI (index.html, app.js, styles.css)
 └── wordlists/
     └── config_paths.txt
+scripts/              # build + desktop-shortcut helpers
 tests/                # offline tests
 ```
 

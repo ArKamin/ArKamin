@@ -24,9 +24,10 @@ dev = ["pytest>=7"]
 
 [project.scripts]
 arkamin = "arkamin.cli:main"
+arkamin-web = "arkamin.server:main"
 
 [tool.setuptools]
 packages = ["arkamin"]
 
 [tool.setuptools.package-data]
-arkamin = ["wordlists/*.txt"]
+arkamin = ["wordlists/*.txt", "web/*"]

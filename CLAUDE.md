@@ -33,17 +33,21 @@ Keep it short. Prefer concrete commands and file paths over prose.
 ```
 <root>
 ├── arkamin/              # the package
-│   ├── cli.py            # argument parsing + scan orchestration
+│   ├── cli.py            # CLI argument parsing + scan orchestration
+│   ├── server.py         # web UI server + live (SSE) scan engine
 │   ├── discovery.py      # host + port discovery (TCP connect scan)
 │   ├── webscan.py        # HTTP(S) detection + content (hidden-page) discovery
+│   ├── targets.py        # IP/range/CIDR + port spec parsing
 │   ├── wordlist.py       # wordlist loading/parsing
 │   ├── __main__.py       # `python -m arkamin` entry point
+│   ├── web/              # browser UI (index.html, app.js, styles.css, favicon)
 │   └── wordlists/
 │       └── config_paths.txt   # bundled default path wordlist
 ├── tests/                # offline tests (spin up a local HTTP server)
 ├── scripts/
-│   └── build_standalone.sh    # build single-file executable (dist/arkamin.pyz)
-├── pyproject.toml        # packaging + `arkamin` console script
+│   ├── build_standalone.sh        # build single-file executables (dist/*.pyz)
+│   └── install_desktop_shortcut.sh # Desktop launcher for the web UI
+├── pyproject.toml        # packaging + `arkamin` / `arkamin-web` scripts
 └── README.md
 ```
 
@@ -51,18 +55,20 @@ Keep it short. Prefer concrete commands and file paths over prose.
 
 ```
 # Run without installing (only stdlib needed at runtime)
-python -m arkamin --help
+python -m arkamin --help          # CLI
+python -m arkamin.server          # web UI at http://127.0.0.1:8765/
 
 # Install (editable) with dev tools
 pip install -e ".[dev]"
 
 # Run the app
-arkamin --network 192.168.1.0/24
+arkamin --network 192.168.1.0/24  # CLI
+arkamin-web                       # web UI
 
 # Run tests (fully offline)
 pytest
 
-# Build a single-file executable (dist/arkamin.pyz, gitignored)
+# Build single-file executables (dist/*.pyz, gitignored)
 sh scripts/build_standalone.sh
 ```
 
